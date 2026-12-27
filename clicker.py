@@ -7,12 +7,16 @@ def coords_finder(seconds):
     while True:
         coords = subprocess.run(
             [
-                "hyprctl", "cursorpos"#cursor-pos
-            ], capture_output = True, text = True#outputs
+                "hyprctl",
+                "cursorpos",  # cursor-pos
+            ],
+            capture_output=True,
+            text=True,  # outputs
         )
-        clean_coords = coords.stdout.strip()#cleaning "_...(strips)"
-        print(f":, {clean_coords:<30}", end = "\r", flush = True)
+        clean_coords = coords.stdout.strip()  # cleaning "_...(strips)"
+        print(f":, {clean_coords:<30}", end="\r", flush=True)
         time.sleep(seconds)
+
 
 # async def keyboard_detector(stop):
 #     fd = sys.stdin.fileno()
@@ -82,7 +86,6 @@ def coords_finder(seconds):
 #         await asyncio.sleep(seconds)
 
 
-
 # GLOBAL SCRIPT
 
 import asyncio
@@ -94,8 +97,8 @@ import struct
 from config import buttons
 
 
-HOLD = 0.003#duration clicks-moves per sec | lower - can lagged | higher - good | already settings is recommend duration
-STEP = 60#pixel-speed
+HOLD = 0.003  # duration clicks-moves per sec | lower - can lagged | higher - good | already settings is recommend duration
+STEP = 60  # pixel-speed
 
 runtime = os.environ["XDG_RUNTIME_DIR"]
 signature = os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
@@ -114,9 +117,8 @@ UP = struct.pack("<qqHHi", 0, 0, 1, 0x110, 0)
 SYN = struct.pack("<qqHHi", 0, 0, 0, 0, 0)
 
 
-
 async def move(x, y):
-    '''moving the cursor(logic)'''
+    """moving the cursor(logic)"""
     loop = asyncio.get_running_loop()
 
     async with asyncio.timeout(2):
@@ -130,7 +132,9 @@ async def move(x, y):
                         raise
                 else:
                     await loop.sock_sendall(
-                        s, f"dispatch movecursor {x} {y}".encode()
+                        # Конфиг Hyprland на Lua: старый `dispatch movecursor x y` не парсится
+                        s,
+                        f"dispatch hl.dsp.cursor.move({{x={x},y={y}}})".encode(),
                     )
 
                     reply = b""
@@ -149,14 +153,14 @@ async def move(x, y):
 
 
 async def button(ydoo, event):
-    '''optimizer + logic-move'''
+    """optimizer + logic-move"""
     loop = asyncio.get_running_loop()
     await loop.sock_sendall(ydoo, event)
     await loop.sock_sendall(ydoo, SYN)
 
 
 async def click(ydoo, x, y, hold=HOLD, settle=0):
-    '''clicker'''
+    """clicker"""
     await move(x, y)
     await asyncio.sleep(settle)
 
@@ -168,14 +172,12 @@ async def click(ydoo, x, y, hold=HOLD, settle=0):
 
 
 async def pause_until(deadline):
-    '''stopper'''
-    await asyncio.sleep(
-        max(0, deadline - asyncio.get_running_loop().time())
-    )
+    """stopper"""
+    await asyncio.sleep(max(0, deadline - asyncio.get_running_loop().time()))
 
 
 async def meteorites(ydoo, lock):
-    '''farming meteorites on the screen'''
+    """farming meteorites on the screen"""
     loop = asyncio.get_running_loop()
     x, y, dx = 465, 410, STEP
 
@@ -186,10 +188,10 @@ async def meteorites(ydoo, lock):
 
         edge = 1360 if dx > 0 else 465
         if x == edge:
-            if y == 870:
+            if y == 860:
                 x, y, dx = 465, 410, STEP
             else:
-                y = min(y + STEP, 870)
+                y = min(y + STEP, 860)
                 dx = -dx
         else:
             x = max(465, min(x + dx, 1360))
@@ -198,7 +200,7 @@ async def meteorites(ydoo, lock):
 
 
 async def center(ydoo, lock):
-    '''clicking on the hole(matter)'''
+    """clicking on the hole(matter)"""
     loop = asyncio.get_running_loop()
 
     while True:
@@ -211,7 +213,9 @@ async def center(ydoo, lock):
 
 async def energy_reward_claim(ydoo, lock):
     """clicking every 10 sec(with speed 0.2) on coords(1380, 165(energy-reward for get a matter))"""
-    loop = asyncio._get_running_loop() # private _ FOR SPEED(C Lang), but no have checks
+    loop = (
+        asyncio._get_running_loop()
+    )  # private _ FOR SPEED(C Lang), but no have checks
     while True:
         async with lock:
             deadline = loop.time() + 10
@@ -221,7 +225,7 @@ async def energy_reward_claim(ydoo, lock):
 
 
 async def button_s(ydoo, lock):
-    '''buttons which clicking(x, y) | cfg inconfig/buttons | [[0 cfg - skill's], [1 cfg - upgrades]]'''
+    """buttons which clicking(x, y) | cfg inconfig/buttons | [[0 cfg - skill's], [1 cfg - upgrades]]"""
     while True:
         async with lock:
             for x, y in buttons:
