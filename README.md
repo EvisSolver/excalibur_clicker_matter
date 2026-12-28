@@ -337,3 +337,12 @@ Increasing the pause between clicks does not lengthen a very short press. No tim
 ### Click rates are slower than configured
 
 `asyncio` is not a real-time scheduler. IPC overhead, system load, hold duration, and lock contention all affect timing. In particular, the latest button series pauses the other mouse tasks for the duration of the entire pass.
+
+## If u wanna pick buttons(upgrades/skills) - just change config.py
+# For example:
+```
+```[(1485, y) for y in range(415, 940, 129)]  # skills-buttons
+[(x, 930) for x in range(450, 730, 93)]  # upgrade-buttons
+```
+```
+# remove first line for only upgrade-buttons or 2nd line for only skills-buttons(to upgrade it)
